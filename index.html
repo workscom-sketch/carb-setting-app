@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carb Tune Board</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CARB TUNE BOARD</p>
+          <h1>キャブレター セッティング</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="saveSetup" type="button" title="保存">□</button>
+          <button class="icon-button" id="exportData" type="button" title="書き出し">↓</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="panel setup-panel" aria-label="基準セッティング">
+          <div class="panel-head">
+            <h2>基準</h2>
+            <select id="setupSelect" aria-label="保存済みセット"></select>
+          </div>
+
+          <label>
+            車両・キャブ
+            <input id="bikeName" type="text" value="My bike / VM26" />
+          </label>
+
+          <div class="field-grid">
+            <label>
+              MJ
+              <input id="mainJet" type="number" value="105" step="1" min="40" />
+            </label>
+            <label>
+              SJ
+              <input id="pilotJet" type="number" value="17.5" step="0.5" min="5" />
+            </label>
+            <label>
+              ニードル
+              <input id="needleClip" type="number" value="3" step="1" min="1" max="7" />
+            </label>
+            <label>
+              AS戻し
+              <input id="airScrew" type="number" value="1.5" step="0.25" min="0" />
+            </label>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3>基準コンディション</h3>
+          <div class="field-grid">
+            <label>
+              気温 ℃
+              <input id="baseTemp" type="number" value="20" step="1" />
+            </label>
+            <label>
+              標高 m
+              <input id="baseAltitude" type="number" value="50" step="10" />
+            </label>
+            <label>
+              湿度 %
+              <input id="baseHumidity" type="number" value="50" step="5" min="0" max="100" />
+            </label>
+            <label>
+              番手刻み
+              <select id="jetStep">
+                <option value="2.5">2.5</option>
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+          </div>
+        </aside>
+
+        <section class="panel result-panel" aria-label="推奨セッティング">
+          <div class="panel-head">
+            <h2>今日の目安</h2>
+            <div class="density-pill" id="densityPill">±0.0%</div>
+          </div>
+
+          <div class="condition-grid">
+            <label>
+              気温 ℃
+              <input id="targetTemp" type="number" value="28" step="1" />
+            </label>
+            <label>
+              標高 m
+              <input id="targetAltitude" type="number" value="300" step="10" />
+            </label>
+            <label>
+              湿度 %
+              <input id="targetHumidity" type="number" value="65" step="5" min="0" max="100" />
+            </label>
+          </div>
+
+          <div class="recommendations">
+            <article class="metric-card primary">
+              <span>メインジェット</span>
+              <strong id="recMainJet">105</strong>
+              <p id="mainJetNote">基準から変更なし</p>
+            </article>
+            <article class="metric-card">
+              <span>スロージェット</span>
+              <strong id="recPilotJet">17.5</strong>
+              <p id="pilotJetNote">低開度の症状で微調整</p>
+            </article>
+            <article class="metric-card">
+              <span>ニードル</span>
+              <strong id="recNeedle">3段目</strong>
+              <p id="needleNote">中開度のつながりを見る</p>
+            </article>
+          </div>
+
+          <div class="band">
+            <div>
+              <span class="mini-label">方向</span>
+              <strong id="tuneDirection">少し薄く</strong>
+            </div>
+            <div>
+              <span class="mini-label">空気密度</span>
+              <strong id="densityReadout">1.164 kg/m³</strong>
+            </div>
+            <div>
+              <span class="mini-label">確認域</span>
+              <strong id="checkRange">3/4〜全開</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel symptom-panel" aria-label="症状別の補正">
+          <div class="panel-head">
+            <h2>症状</h2>
+            <button class="text-button" id="clearSymptoms" type="button">解除</button>
+          </div>
+          <div class="symptom-list" id="symptomList">
+            <button type="button" data-symptom="bog">開け始めで失速</button>
+            <button type="button" data-symptom="hesitate">中開度でもたつく</button>
+            <button type="button" data-symptom="surge">巡航で息つき</button>
+            <button type="button" data-symptom="rich">ボコつく・黒煙</button>
+            <button type="button" data-symptom="hot">高回転で焼け気味</button>
+            <button type="button" data-symptom="idle">アイドル不安定</button>
+          </div>
+          <div class="advice-box" id="symptomAdvice">
+            症状を選ぶと、天候補正に重ねる確認ポイントを表示します。
+          </div>
+        </section>
+
+        <section class="panel log-panel" aria-label="走行ログ">
+          <div class="panel-head">
+            <h2>ログ</h2>
+            <button class="text-button" id="addLog" type="button">追加</button>
+          </div>
+          <label>
+            メモ
+            <textarea id="rideNote" rows="5">低速は良好。全開で少し重い。</textarea>
+          </label>
+          <div class="log-list" id="logList"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
